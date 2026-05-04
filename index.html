@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playbook Táctico - Kabat One</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            position: relative;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hud-corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f59e0b;
+        }
+        .top-left { top: 20px; left: 20px; border-right: 0; border-bottom: 0; }
+        .top-right { top: 20px; right: 20px; border-left: 0; border-bottom: 0; }
+        .bottom-left { bottom: 20px; left: 20px; border-right: 0; border-top: 0; }
+        .bottom-right { bottom: 20px; right: 20px; border-left: 0; border-top: 0; }
+
+        .lens-graphic {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 8px solid #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        .lens-inner {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 4px solid #f59e0b;
+            background: radial-gradient(circle, #334155 0%, #0f172a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-nav {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid #f59e0b;
+            color: #f59e0b;
+            padding: 8px 20px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+        .btn-nav:hover {
+            background: #f59e0b;
+            color: #000;
+        }
+        .btn-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .accent-text { color: #f59e0b; }
+        
+        .matrix-table th { background: #334155; padding: 12px; text-align: left; color: #f59e0b; }
+        .matrix-table td { padding: 12px; border-bottom: 1px solid #475569; }
+
+        .progress-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid #f59e0b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* AI Assistant UI Styles */
+        #ai-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 380px;
+            height: 100vh;
+            background: #0f172a;
+            border-left: 1px solid #334155;
+            transition: right 0.3s ease;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+        }
+        #ai-panel.open { right: 0; }
+
+        .ai-message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            max-width: 85%;
+        }
+        .ai-response { background: #334155; color: white; align-self: flex-start; }
+        .user-query { background: #f59e0b; color: black; align-self: flex-end; }
+
+        .loading-spinner {
+            border: 3px solid rgba(245, 158, 11, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #f59e0b;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="slide-container">
+    
+    <!-- SLIDE 1: Portada -->
+    <div class="slide active" id="slide-1">
+        <div class="hud-corner top-left"></div><div class="hud-corner top-right"></div>
+        <div class="hud-corner bottom-left"></div><div class="hud-corner bottom-right"></div>
+        
+        <div class="mt-12 text-center">
+            <div class="lens-graphic mb-8">
+                <div class="lens-inner">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </div>
+            </div>
+            <h1 class="text-4xl font-bold mb-2">Playbook Táctico</h1>
+            <h2 class="text-2xl accent-text font-semibold mb-6">Expo Seguridad 2026</h2>
+            <p class="text-xl text-slate-400">Protocolo de Primer Contacto: <span class="text-white font-bold">Ecosistema Kabat One</span></p>
+            <div class="mt-12 p-2 border-y border-slate-700 inline-block text-sm tracking-widest text-slate-500 uppercase">
+                Uso exclusivo para equipo interno en stand
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: Misión -->
+    <div class="slide" id="slide-2">
+        <h2 class="text-3xl font-bold accent-text mb-8">Tu Misión: Filtrar, Calificar y Conectar</h2>
+        <div class="grid grid-cols-3 gap-6 flex-grow">
+            <div class="bg-slate-800 p-6 rounded-lg border-l-4 border-amber-500">
+                <div class="text-4xl mb-4">⏱️</div>
+                <h3 class="text-xl font-bold mb-2">30 Segundos</h3>
+                <p class="text-amber-500 font-bold mb-2 uppercase">Enganchar</p>
+                <p class="text-slate-400">Atraer la atención con el Ecosistema Kabat One.</p>
+            </div>
+            <div class="bg-slate-800 p-6 rounded-lg border-l-4 border-amber-500">
+                <div class="text-4xl mb-4">⚖️</div>
+                <h3 class="text-xl font-bold mb-2">1 Minuto</h3>
+                <p class="text-amber-500 font-bold mb-2 uppercase">Calificar</p>
+                <p class="text-slate-400">Identificar el perfil (Gobierno vs. Privado) y mostrar la herramienta correcta.</p>
+            </div>
+            <div class="bg-slate-800 p-6 rounded-lg border-l-4 border-amber-500">
+                <div class="text-4xl mb-4">🤝</div>
+                <h3 class="text-xl font-bold mb-2">El Objetivo Final</h3>
+                <p class="text-amber-500 font-bold mb-2 uppercase">Derivar</p>
+                <p class="text-slate-400">Entregar el prospecto al especialista técnico en el stand.</p>
+            </div>
+        </div>
+        <div class="mt-8 p-4 bg-amber-500/10 border border-amber-500/30 rounded text-center">
+            "Eres el primer filtro de inteligencia. Tu objetivo principal es generar tráfico calificado hacia las demostraciones técnicas."
+        </div>
+    </div>
+
+    <!-- SLIDE 3: El Gancho + AI -->
+    <div class="slide" id="slide-3">
+        <h2 class="text-3xl font-bold accent-text mb-8">El Gancho: Tu Línea de Apertura</h2>
+        <div class="flex-grow flex items-center justify-center">
+            <div class="bg-slate-800 p-10 rounded-2xl relative max-w-2xl">
+                <div class="absolute -top-6 -left-6 text-6xl text-amber-500">"</div>
+                <p class="text-2xl leading-relaxed italic text-slate-200">
+                    Hola, mucho gusto. ¿Ya conocen cómo estamos transformando la gestión de seguridad urbana y corporativa con Inteligencia Artificial? Somos <span class="text-amber-500 font-bold">Kabat One</span>, y traemos una plataforma integral diseñada para optimizar la respuesta ante incidentes en tiempo real.
+                </p>
+                <div class="absolute -bottom-10 -right-6 text-6xl text-amber-500 rotate-180">"</div>
+            </div>
+        </div>
+        <div class="flex justify-center mt-4">
+            <button onclick="openAiTrainer('gancho')" class="btn-nav bg-amber-500/20 px-6">✨ Practicar Pitch con IA</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: El Árbol de Calificación -->
+    <div class="slide" id="slide-4">
+        <h2 class="text-3xl font-bold accent-text mb-8">El Árbol de Calificación Rápida</h2>
+        <div class="grid grid-cols-2 gap-8 flex-grow">
+            <div class="bg-slate-900 border border-slate-700 p-8 rounded-xl">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-amber-500 p-3 rounded-lg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M13 21V9l4 2v10"/></svg></div>
+                    <h3 class="text-xl font-bold">Gobierno o Seg. Pública</h3>
+                </div>
+                <p class="text-lg border-l-2 border-amber-500 pl-4 py-2">
+                    "Estamos mostrando cómo centralizar el despacho de emergencias y la videovigilancia forense en una sola interfaz."
+                </p>
+            </div>
+            <div class="bg-slate-900 border border-slate-700 p-8 rounded-xl">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="bg-amber-500 p-3 rounded-lg"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><rect x="2" y="10" width="20" height="8" rx="2"/><path d="M6 10V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/></svg></div>
+                    <h3 class="text-xl font-bold">Empresa o Industria</h3>
+                </div>
+                <p class="text-lg border-l-2 border-amber-500 pl-4 py-2">
+                    "Ayudamos a conectar sus sistemas de seguridad privados directamente con centros de mando para una colaboración mucho más rápida durante crisis."
+                </p>
+            </div>
+        </div>
+        <div class="mt-4 text-center">
+            <button onclick="openAiTrainer('calificar')" class="btn-nav bg-amber-500/20">✨ Ayuda para calificar prospecto</button>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: Matriz -->
+    <div class="slide" id="slide-5">
+        <h2 class="text-3xl font-bold accent-text mb-6">Matriz de Reglas de Demostración</h2>
+        <div class="flex-grow">
+            <table class="w-full matrix-table border-collapse rounded-lg overflow-hidden">
+                <thead>
+                    <tr>
+                        <th>Solución</th>
+                        <th>Formato en Stand</th>
+                        <th>Siguiente Acción</th>
+                    </tr>
+                </thead>
+                <tbody class="text-slate-300">
+                    <tr>
+                        <td class="font-bold text-white">K-Dispatch, K-Video, K-Connect</td>
+                        <td>Software en vivo<br>(Estación de Mando)</td>
+                        <td>Pasar al Especialista de inmediato.</td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold text-white">K-Traffic, K-Safety</td>
+                        <td>Video pregrabado<br>(Tablets móviles)</td>
+                        <td>Mostrar video y agendar demo en sitio.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: El Arsenal -->
+    <div class="slide" id="slide-6">
+        <h2 class="text-3xl font-bold accent-text mb-6">El Arsenal en Vivo (Pantallas Principales)</h2>
+        <div class="grid grid-cols-3 gap-6 flex-grow">
+            <div class="bg-slate-800 p-5 rounded-lg border border-slate-700">
+                <h3 class="text-amber-500 font-bold text-xl mb-2">K-Dispatch</h3>
+                <p class="text-sm text-slate-300">Para ver en tiempo real la coordinación multiagencia y despacho de unidades.</p>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-lg border border-slate-700">
+                <h3 class="text-amber-500 font-bold text-xl mb-2">K-Video</h3>
+                <p class="text-sm text-slate-300">Análisis avanzado con reconocimiento facial y lectura de placas (LPR) con un 99% de precisión.</p>
+            </div>
+            <div class="bg-slate-800 p-5 rounded-lg border border-slate-700">
+                <h3 class="text-amber-500 font-bold text-xl mb-2">K-Connect</h3>
+                <p class="text-sm text-slate-300">La solución para compartir feeds de video de forma segura entre ciudadanos, empresas y autoridades.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: Tablets -->
+    <div class="slide" id="slide-7">
+        <h2 class="text-3xl font-bold accent-text mb-6">Contención Visual (Tablets y Video)</h2>
+        <div class="bg-slate-900 p-6 rounded-xl border border-slate-700 mb-6">
+            <p class="text-center italic text-slate-400">Mantener las tablets listas con estos videos en todo momento.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-6 flex-grow">
+            <div class="bg-slate-800 p-6 rounded-lg flex items-center gap-4">
+                <div class="w-16 h-12 bg-amber-500 flex items-center justify-center rounded">▶️</div>
+                <div>
+                    <h4 class="font-bold">K-Traffic</h4>
+                    <p class="text-sm text-slate-400">Flujo vehicular e incidentes mediante infraestructura conectada.</p>
+                </div>
+            </div>
+            <div class="bg-slate-800 p-6 rounded-lg flex items-center gap-4">
+                <div class="w-16 h-12 bg-amber-500 flex items-center justify-center rounded">▶️</div>
+                <div>
+                    <h4 class="font-bold">K-Safety</h4>
+                    <p class="text-sm text-slate-400">Gestión avanzada para la atención institucional de incidentes.</p>
+                </div>
+            </div>
+        </div>
+        <div class="mt-6 p-4 border border-amber-500 rounded bg-amber-500/5 text-sm">
+            <span class="font-bold">Protocolo:</span> "Tenemos videos del funcionamiento real aquí mismo; si requiere una demo técnica, podemos agendarla en sus instalaciones hoy mismo."
+        </div>
+    </div>
+
+    <!-- SLIDE 8: Objeciones + AI -->
+    <div class="slide" id="slide-8">
+        <h2 class="text-3xl font-bold accent-text mb-6">Maniobras Defensivas: Manejo de Objeciones</h2>
+        <div class="space-y-6 flex-grow">
+            <div class="flex gap-4">
+                <div class="font-bold text-amber-500 w-1/3">¿Tienen algo para tráfico?</div>
+                <div class="w-2/3 text-slate-300">Mostrar video de K-Traffic y proponer agendar visita.</div>
+            </div>
+            <hr class="border-slate-700">
+            <div class="flex gap-4">
+                <div class="font-bold text-amber-500 w-1/3">¿Se integra con mis cámaras actuales?</div>
+                <div class="w-2/3 text-slate-300">"Totalmente. Nos integramos con cualquier VMS existente (Milestone, Genetec, etc.). Tenemos una Arquitectura Abierta."</div>
+            </div>
+        </div>
+        <div class="mt-4 flex flex-col items-center gap-2">
+            <button onclick="openAiTrainer('objecion')" class="btn-nav bg-amber-500/20">✨ Manejar Objeción Difícil</button>
+            <div class="p-4 bg-slate-900 border border-slate-700 rounded-lg text-xs uppercase tracking-widest text-slate-500">
+                Integración IP | Arquitectura Abierta | K-Connect
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 9: Reglas Operación -->
+    <div class="slide" id="slide-9">
+        <h2 class="text-3xl font-bold accent-text mb-8">Reglas de Operación en el Stand</h2>
+        <div class="grid grid-cols-3 gap-8 text-center">
+            <div class="flex flex-col items-center">
+                <div class="progress-circle">100%</div>
+                <h4 class="font-bold mb-2">Entregables</h4>
+                <p class="text-xs text-slate-400">Entregar brochure impreso. Mencionar el escaneo de Código QR.</p>
+            </div>
+            <div class="flex flex-col items-center">
+                <div class="progress-circle">100%</div>
+                <h4 class="font-bold mb-2">Captura CRM</h4>
+                <p class="text-xs text-slate-400">Tomar Nombre, Empresa y Cargo. Sin datos, no hay seguimiento.</p>
+            </div>
+            <div class="flex flex-col items-center">
+                <div class="progress-circle">100%</div>
+                <h4 class="font-bold mb-2">Disponibilidad</h4>
+                <p class="text-xs text-slate-400">Mantener tablets activas y listas para evitar puntos muertos.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 10: Cierre -->
+    <div class="slide" id="slide-10">
+        <h2 class="text-3xl font-bold accent-text mb-6">El Cierre y Transición</h2>
+        <div class="bg-amber-500 text-black p-4 rounded-lg font-bold text-center mb-8">
+            "Tu objetivo no es vender el ecosistema, es vender la demostración en vivo con el Especialista."
+        </div>
+        <div class="flex-grow flex flex-col justify-center gap-6">
+            <div class="flex items-center gap-6">
+                <div class="w-24 h-24 bg-slate-800 rounded-full border-2 border-amber-500 flex items-center justify-center text-3xl">👤</div>
+                <div class="flex-grow p-4 bg-slate-900 border border-slate-700 rounded-xl relative">
+                    <p class="text-lg">"Me gustaría que viera estas herramientas operando en vivo. Carlos es nuestro experto en implementaciones y puede mostrarle una demo personalizada en este momento. ¿Le parece bien?"</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <span class="p-2 bg-slate-800 rounded text-amber-500 text-sm font-bold">Misión cumplida. Vuelve a la posición inicial.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <div class="absolute bottom-10 flex gap-4">
+        <button id="prevBtn" class="btn-nav" disabled>Anterior</button>
+        <div id="slideCounter" class="text-slate-500 self-center font-mono">Página 1 / 10</div>
+        <button id="nextBtn" class="btn-nav">Siguiente</button>
+    </div>
+
+</div>
+
+<!-- ASISTENTE IA ✨ -->
+<div id="ai-panel">
+    <div class="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-800">
+        <h3 class="font-bold text-amber-500 flex items-center gap-2">
+            <span>✨</span> Asistente Táctico Kabat
+        </h3>
+        <button onclick="toggleAiPanel()" class="text-slate-400 hover:text-white">✕</button>
+    </div>
+    
+    <div id="ai-chat-history" class="flex-grow p-4 overflow-y-auto flex flex-col gap-4">
+        <div class="ai-message ai-response">
+            Hola oficial. Soy tu mentor de Kabat One. ¿En qué situación táctica te encuentras? Puedo ayudarte a practicar tu pitch, manejar objeciones o calificar a un cliente.
+        </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-700">
+        <div id="ai-loading" class="hidden mb-2 flex items-center gap-2 text-xs text-amber-500">
+            <div class="loading-spinner"></div> Analizando protocolo...
+        </div>
+        <div class="flex gap-2">
+            <input type="text" id="ai-input" class="flex-grow bg-slate-800 border border-slate-600 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Escribe aquí...">
+            <button onclick="sendMessage()" class="bg-amber-500 text-black p-2 rounded hover:bg-amber-400">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 1;
+    const totalSlides = 10;
+    const apiKey = ""; // La clave se proporciona en el entorno de ejecución
+
+    const updateSlides = () => {
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        document.getElementById(`slide-${currentSlide}`).classList.add('active');
+        
+        document.getElementById('slideCounter').innerText = `Página ${currentSlide} / ${totalSlides}`;
+        
+        document.getElementById('prevBtn').disabled = currentSlide === 1;
+        document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+    };
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+        if (currentSlide < totalSlides) {
+            currentSlide++;
+            updateSlides();
+        }
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+        if (currentSlide > 1) {
+            currentSlide--;
+            updateSlides();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+            if (currentSlide < totalSlides) { currentSlide++; updateSlides(); }
+        } else if (e.key === 'ArrowLeft') {
+            if (currentSlide > 1) { currentSlide--; updateSlides(); }
+        }
+    });
+
+    // --- LÓGICA DE GEMINI API ✨ ---
+
+    function toggleAiPanel() {
+        document.getElementById('ai-panel').classList.toggle('open');
+    }
+
+    function openAiTrainer(context) {
+        toggleAiPanel();
+        const input = document.getElementById('ai-input');
+        if (context === 'gancho') {
+            addMessage("ai", "¡Excelente! Imagina que soy un visitante caminando cerca del stand. Intenta usar el 'Gancho' conmigo o pídeme consejos sobre cómo variarlo.");
+        } else if (context === 'calificar') {
+            addMessage("ai", "Dime qué te ha dicho el prospecto hasta ahora (su cargo, empresa o intereses) y te ayudaré a clasificarlo en 'Gobierno' o 'Privado' y te daré el pitch sugerido.");
+        } else if (context === 'objecion') {
+            addMessage("ai", "Lánzame una objeción difícil (ej: 'No tenemos presupuesto', 'Ya usamos Milestone', 'No confío en la IA') y te daré la maniobra defensiva de Kabat One.");
+        }
+    }
+
+    function addMessage(sender, text) {
+        const history = document.getElementById('ai-chat-history');
+        const div = document.createElement('div');
+        div.className = `ai-message ${sender === 'ai' ? 'ai-response' : 'user-query'}`;
+        div.innerText = text;
+        history.appendChild(div);
+        history.scrollTop = history.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('ai-input');
+        const query = input.value.trim();
+        if (!query) return;
+
+        addMessage('user', query);
+        input.value = '';
+        
+        document.getElementById('ai-loading').classList.remove('hidden');
+
+        try {
+            const response = await callGemini(query);
+            addMessage('ai', response);
+        } catch (error) {
+            addMessage('ai', "Error de conexión táctica. Inténtalo de nuevo, oficial.");
+        } finally {
+            document.getElementById('ai-loading').classList.add('hidden');
+        }
+    }
+
+    async function callGemini(userQuery) {
+        const systemPrompt = `Eres un Mentor Táctico de la empresa Kabat One en la Expo Seguridad 2026.
+        Tu misión es entrenar al equipo del stand usando el Playbook oficial:
+        1. El Gancho: Transformación de seguridad urbana/corporativa con IA.
+        2. Clasificación: Gobierno vs Privado.
+        3. Productos: K-Dispatch (despacho), K-Video (VMS/Análisis), K-Connect (colaboración), K-Traffic (tráfico), K-Safety (incidentes).
+        4. Maniobras defensivas: Arquitectura abierta, integración total.
+        Responde siempre de forma motivadora, breve y profesional, como un oficial de inteligencia militar de élite. Usa un tono táctico.`;
+
+        let delay = 1000;
+        for (let i = 0; i < 5; i++) {
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userQuery }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                if (!response.ok) throw new Error('Retry');
+                
+                const result = await response.json();
+                return result.candidates?.[0]?.content?.parts?.[0]?.text || "No tengo datos en este momento.";
+            } catch (err) {
+                if (i === 4) throw err;
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
